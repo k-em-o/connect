@@ -48,3 +48,5 @@ app.*.map.json
 /DESIGN
 MEMORY.md
 supabase/.access_token
+SUMMARY_AR.md
+TASKS.md
