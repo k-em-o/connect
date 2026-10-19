@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Window background shown while the Flutter engine warms up. It is a static
+     copy of the splash page's first frame: the same gradient plus the logo
+     card (drawable-*/splash_logo.png, 170dp, generated to match
+     lib/features/splash/splash_screen.dart). The card is pushed 90dp above the
+     middle with the bottom inset so it lands exactly where the Flutter logo
+     sits. Nothing moves when the engine takes over, so there is only one
+     splash. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:centerColor="@color/splash_gradient_mid"
+                android:endColor="@color/splash_gradient_end"
+                android:startColor="@color/splash_background" />
+        </shape>
+    </item>
+    <item
+        android:bottom="180dp"
+        android:drawable="@drawable/splash_logo"
+        android:gravity="center" />
+</layer-list>
