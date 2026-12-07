@@ -30,7 +30,7 @@ class SessionHeroCard extends StatelessWidget {
         ? ('startSession'.tr(), Icons.play_circle_outline)
         : open
         ? ('enterScanner'.tr(), Icons.qr_code_2)
-        : ('reopenSession'.tr(), Icons.refresh);
+        : ('startAnotherSession'.tr(), Icons.add_circle_outline);
 
     return Container(
       width: double.infinity,

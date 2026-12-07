@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import '../../core/i18n/app_locale.dart';
+import '../../core/language/app_language.dart';
 
 import '../../core/auth/auth_scope.dart';
 import '../../core/theme/app_theme.dart';
@@ -60,7 +60,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     // Follows the app language (see [AppLocale.watch]).
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     final subtitle = switch (_role) {
       'admin' => 'adminSection'.tr(),
       'taker' => 'takerAccess'.tr(),

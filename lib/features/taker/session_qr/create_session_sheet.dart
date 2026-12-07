@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import '../../../core/i18n/app_locale.dart';
+import '../../../core/language/app_language.dart';
 
 import '../../../core/auth/auth_scope.dart';
 import '../../../core/theme/app_theme.dart';
@@ -11,9 +11,11 @@ import '../../sessions/models.dart';
 import '../../sessions/session_errors.dart';
 import '../../sessions/sessions_repository.dart';
 
-/// Bottom sheet the taker uses to open (or reopen) today's attendance session.
+/// Bottom sheet the taker uses to open a new attendance session.
 ///
-/// Lets the taker name the session, add details and set the taker name.
+/// A day can hold several sessions: every start creates a new one and the
+/// server closes whatever was still open. Lets the taker name the session, add
+/// details and set the taker name.
 /// Returns the opened [AttendanceSession], or null if dismissed.
 Future<AttendanceSession?> showCreateSessionSheet(BuildContext context) {
   return showModalBottomSheet<AttendanceSession>(
@@ -103,7 +105,7 @@ class _CreateSessionSheetState extends State<_CreateSessionSheet> {
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return SafeArea(
@@ -155,6 +157,15 @@ class _CreateSessionSheetState extends State<_CreateSessionSheet> {
                       ),
                     ),
                   ],
+                ),
+                SizedBox(height: 8.h),
+                Text(
+                  'newSessionHint'.tr(),
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    height: 1.4,
+                    color: AppColors.onSurfaceVariant,
+                  ),
                 ),
                 SizedBox(height: 16.h),
                 Skeletonizer(

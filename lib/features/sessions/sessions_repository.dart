@@ -25,15 +25,21 @@ abstract final class SessionsRepository {
 
   // ----- session lifecycle (taker / admin) -------------------------------
 
-  /// Today's session snapshot: id, status and present/total counts.
+  /// Today's **latest** session snapshot: id, status and present/total counts.
+  ///
+  /// A day can hold several sessions now; this returns the newest one for the
+  /// signed-in taker (admins see the newest overall). Another taker's session
+  /// is never visible here.
   static Future<TodayStats> todayStats() async {
     final res = await _rpc('get_today_stats');
     return TodayStats.fromRow(res);
   }
 
-  /// Opens (or reopens) today's session and returns it.
+  /// Opens a brand-new session and returns it.
   ///
-  /// Blank [title]/[details]/[takerName] keep whatever was already stored.
+  /// Several sessions may share the same day; the server closes the caller's
+  /// own still-open session (other takers keep theirs), so each taker has one
+  /// live QR. Blank [title]/[details] fall back to sensible defaults.
   static Future<AttendanceSession> startSession({
     String? title,
     String? details,
@@ -63,22 +69,28 @@ abstract final class SessionsRepository {
     return row == null ? null : AttendanceSession.fromRow(row);
   }
 
-  /// Today's session row. Every signed-in role may read `sessions`, so students
-  /// can show "session is open / closed" before they scan. Null when the taker
-  /// has not started one yet.
+  /// Today's session shown to a student before they scan.
+  ///
+  /// Several takers can now have their own sessions at once, so prefer the
+  /// latest still-open session; if none is open, fall back to the latest
+  /// session of the day. Null when no session was started today.
   static Future<AttendanceSession?> todaysSession({DateTime? at}) async {
     final rows = await _db
         .from('sessions')
         .select(_sessionColumns)
         .eq('session_date', isoDate(at ?? DateTime.now()))
+        .order('start_time', ascending: false)
         .order('id', ascending: false)
-        .limit(1);
+        .limit(50);
     if (rows.isEmpty) return null;
-    return AttendanceSession.fromRow(Map<String, dynamic>.from(rows.first));
+    final open = rows.where((r) => r['status'] == 'open');
+    final row = open.isNotEmpty ? open.first : rows.first;
+    return AttendanceSession.fromRow(Map<String, dynamic>.from(row));
   }
 
   /// Every session between [from] and [to] (newest first) — used by the taker
-  /// dashboard/reports, and by the student check-in page for "today".
+  /// dashboard/reports. RLS limits a taker to the sessions they created, while
+  /// an admin can see every session.
   static Future<List<AttendanceSession>> sessionsBetween(
     DateTime from,
     DateTime to,
@@ -88,7 +100,9 @@ abstract final class SessionsRepository {
         .select(_sessionColumns)
         .gte('session_date', isoDate(from))
         .lte('session_date', isoDate(to))
-        .order('session_date', ascending: false);
+        .order('session_date', ascending: false)
+        .order('start_time', ascending: false)
+        .order('id', ascending: false);
     return rows
         .map((r) => AttendanceSession.fromRow(Map<String, dynamic>.from(r)))
         .toList();
@@ -126,7 +140,8 @@ abstract final class SessionsRepository {
       if (id is int) counts[id] = (counts[id] ?? 0) + 1;
     }
     return [
-      for (final s in slice) SessionSummary(session: s, present: counts[s.id] ?? 0),
+      for (final s in slice)
+        SessionSummary(session: s, present: counts[s.id] ?? 0),
     ];
   }
 

@@ -1,10 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../core/i18n/app_locale.dart';
+import '../../../core/language/app_language.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/csv_file.dart';
 import '../../../shared/date_format.dart';
 import '../../../shared/widgets/ui_kit.dart';
 import '../../sessions/models.dart';
@@ -71,31 +71,57 @@ class _ReportsScreenState extends State<ReportsScreen> {
     _load();
   }
 
-  int get _checkIns =>
-      _sessions.fold<int>(0, (sum, s) => sum + s.present);
+  int get _checkIns => _sessions.fold<int>(0, (sum, s) => sum + s.present);
 
+  /// Fair rate: check-ins over each student's *eligible* session slots — a
+  /// session that started before the student's account existed is not counted
+  /// against them, so a fresh account cannot drag the rate down.
   double get _rate {
-    final slots = _sessions.length * _students.length;
+    var slots = 0;
+    var attended = 0;
+    for (final s in _students) {
+      slots += s.totalSessions;
+      attended += s.presentCount;
+    }
     if (slots == 0) return 0;
-    return (_checkIns / slots).clamp(0.0, 1.0);
+    return (attended / slots).clamp(0.0, 1.0);
   }
 
   int get _atRisk =>
       _students.where((s) => s.totalSessions > 0 && s.percentage < 85).length;
 
+  /// Downloads the report as a real `.csv` file (share sheet → Files/Drive/…).
   Future<void> _export() async {
-    final buffer = StringBuffer('name,username,present,sessions,percentage\n');
-    for (final s in _students) {
-      buffer.writeln(
-        '"${s.fullName}","${s.username}",${s.presentCount},'
-        '${s.totalSessions},${s.percentage.toStringAsFixed(1)}',
+    final to = DateTime.now();
+    final from = startOfDay(to).subtract(Duration(days: _ranges[_range] - 1));
+    final rows = <List<String>>[
+      [
+        'csvName'.tr(),
+        'csvUsername'.tr(),
+        'present'.tr(),
+        'csvSessions'.tr(),
+        'csvPercentage'.tr(),
+      ],
+      for (final s in _students)
+        [
+          s.fullName,
+          s.username,
+          '${s.presentCount}',
+          '${s.totalSessions}',
+          s.percentage.toStringAsFixed(1),
+        ],
+    ];
+    try {
+      await shareCsvFile(
+        fileName: 'connect_report_${isoDate(from)}_${isoDate(to)}.csv',
+        rows: rows,
       );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('exportFailed'.tr())));
     }
-    await Clipboard.setData(ClipboardData(text: buffer.toString()));
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text('copied'.tr())));
   }
 
   String get _rangeLabel {
@@ -107,7 +133,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
   @override
   Widget build(BuildContext context) {
     // Follows the app language (see [AppLocale.watch]).
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: DarkTopBar(
@@ -116,8 +142,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
         actions: [
           IconButton(
             onPressed: _students.isEmpty ? null : _export,
-            icon: const Icon(Icons.ios_share, color: Colors.white),
-            tooltip: 'exportCsv'.tr(),
+            icon: const Icon(Icons.file_download_outlined, color: Colors.white),
+            tooltip: 'downloadFile'.tr(),
           ),
         ],
       ),

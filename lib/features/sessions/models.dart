@@ -193,25 +193,39 @@ class MarkResult {
   }
 }
 
-/// One day from `get_my_attendance`.
+/// One session from `get_my_attendance` (a day may hold several).
 class MyDay {
   const MyDay({
+    this.sessionId,
     required this.sessionDate,
     required this.attended,
     this.method,
     this.scannedAt,
+    this.title,
+    this.startTime,
   });
 
+  final int? sessionId;
   final DateTime? sessionDate;
   final bool attended;
   final String? method;
   final DateTime? scannedAt;
 
+  /// Session name chosen by the taker (may be empty).
+  final String? title;
+
+  /// When the session started — shown next to the date so two sessions of the
+  /// same day are distinguishable.
+  final DateTime? startTime;
+
   factory MyDay.fromRow(Map<String, dynamic> r) => MyDay(
+    sessionId: _int(r['session_id']),
     sessionDate: _date(r['session_date']),
     attended: r['attended'] as bool? ?? false,
     method: r['method'] as String?,
     scannedAt: _dt(r['scanned_at']),
+    title: r['title'] as String?,
+    startTime: _dt(r['start_time']),
   );
 }
 

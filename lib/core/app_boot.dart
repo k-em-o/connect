@@ -8,6 +8,7 @@ abstract final class AppBoot {
   /// then, which is what makes the start-up feel deliberate instead of jumpy.
   static final ValueNotifier<bool> ready = ValueNotifier<bool>(false);
 
-  /// Minimum time the splash stays on screen.
-  static const splashMinDuration = Duration(milliseconds: 1400);
+  /// Minimum time the splash stays on screen. Short enough to feel instant,
+  /// long enough for the gradient + brand text to settle.
+  static const splashMinDuration = Duration(milliseconds: 1000);
 }

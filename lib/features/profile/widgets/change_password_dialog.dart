@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../core/i18n/app_locale.dart';
+import '../../../core/language/app_language.dart';
 
 import '../../../core/auth/auth_scope.dart';
 import '../../../core/theme/app_theme.dart';
@@ -59,7 +59,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return AlertDialog(
       title: Text('changePasswordAction'.tr()),
       content: Form(
@@ -139,7 +139,7 @@ class ReadOnlyField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return Padding(
       padding: EdgeInsets.only(bottom: 12.h),
       child: Row(

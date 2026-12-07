@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import '../../../core/i18n/app_locale.dart';
+import '../../../core/language/app_language.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/ui_kit.dart';
@@ -38,7 +38,8 @@ class _AttendanceStatsScreenState extends State<AttendanceStatsScreen> {
     _load();
   }
 
-  DateTime get _from => DateTime.now().subtract(const Duration(days: _termDays));
+  DateTime get _from =>
+      DateTime.now().subtract(const Duration(days: _termDays));
 
   Future<void> _load() async {
     setState(() {
@@ -67,7 +68,7 @@ class _AttendanceStatsScreenState extends State<AttendanceStatsScreen> {
   @override
   Widget build(BuildContext context) {
     // Follows the app language (see [AppLocale.watch]).
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: DarkTopBar(title: 'myStats'.tr(), subtitle: 'studentAccess'.tr()),

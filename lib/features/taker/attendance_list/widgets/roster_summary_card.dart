@@ -63,10 +63,16 @@ class RosterSummaryCard extends StatelessWidget {
                   title.isEmpty ? formatDateLine(session.sessionDate) : title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 19.sp, fontWeight: FontWeight.w800),
+                  style: TextStyle(
+                    fontSize: 19.sp,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
-              if (formatTimeRange(session.startTime, session.endTime).isNotEmpty)
+              if (formatTimeRange(
+                session.startTime,
+                session.endTime,
+              ).isNotEmpty)
                 Text(
                   formatTimeRange(session.startTime, session.endTime),
                   style: TextStyle(
@@ -207,35 +213,38 @@ class RosterFilterBar extends StatelessWidget {
           ),
         ),
         SizedBox(height: 10.h),
-        Row(
-          children: [
-            _chip('allFilter'.tr(), 0, presentCount + absentCount),
-            SizedBox(width: 8.w),
-            _chip('present'.tr(), 1, presentCount),
-            SizedBox(width: 8.w),
-            _chip('absent'.tr(), 2, absentCount),
-            const Spacer(),
-            if (live) ...[
-              Container(
-                width: 8.w,
-                height: 8.w,
-                decoration: const BoxDecoration(
-                  color: AppColors.onTertiaryContainer,
-                  shape: BoxShape.circle,
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              _chip('allFilter'.tr(), 0, presentCount + absentCount),
+              SizedBox(width: 8.w),
+              _chip('present'.tr(), 1, presentCount),
+              SizedBox(width: 8.w),
+              _chip('absent'.tr(), 2, absentCount),
+              SizedBox(width: 8.w),
+              if (live) ...[
+                Container(
+                  width: 8.w,
+                  height: 8.w,
+                  decoration: const BoxDecoration(
+                    color: AppColors.onTertiaryContainer,
+                    shape: BoxShape.circle,
+                  ),
                 ),
-              ),
-              SizedBox(width: 4.w),
-              Text(
-                'liveStream'.tr(),
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  letterSpacing: 1.0,
-                  color: AppColors.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
+                SizedBox(width: 4.w),
+                Text(
+                  'liveStream'.tr(),
+                  style: TextStyle(
+                    fontSize: 11.sp,
+                    letterSpacing: 1.0,
+                    color: AppColors.onSurfaceVariant,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ],
     );

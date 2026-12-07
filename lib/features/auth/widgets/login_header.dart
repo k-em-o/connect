@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../core/i18n/app_locale.dart';
+import '../../../core/language/app_language.dart';
 
 import '../../../core/theme/app_theme.dart';
 import 'language_pill.dart';
@@ -12,7 +12,7 @@ class LoginHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return Column(
       children: [
         Row(

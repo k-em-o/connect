@@ -36,6 +36,16 @@ class AuthProfile {
   final bool mustChangePassword;
   final String? studentNumber;
 
+  AuthProfile copyWith({String? fullName}) => AuthProfile(
+    id: id,
+    fullName: fullName ?? this.fullName,
+    username: username,
+    role: role,
+    isActive: isActive,
+    mustChangePassword: mustChangePassword,
+    studentNumber: studentNumber,
+  );
+
   bool get isAdmin => role == 'admin';
   bool get isTaker => role == 'taker';
   bool get isStudent => role == 'student';
@@ -65,6 +75,16 @@ class AuthService extends ChangeNotifier {
     final id = _db.auth.currentUser?.id;
     if (id == null) return;
     await _loadProfile(id);
+  }
+
+  /// Applies a server-returned name to the cached profile without another
+  /// request. The admin self-edit RPC already persisted it; a refresh here
+  /// could sign the admin out on a transient network failure.
+  void updateCachedFullName(String fullName) {
+    final current = _profile;
+    if (current == null) return;
+    _profile = current.copyWith(fullName: fullName.trim());
+    notifyListeners();
   }
 
   String? accessToken() => _db.auth.currentSession?.accessToken;

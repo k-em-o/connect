@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+
 // 1:1 from DESIGN/attendance_qr_nfc/DESIGN.md — no invented colors.
 abstract final class AppColors {
   static const primary = Color(0xFF3B2E7B);

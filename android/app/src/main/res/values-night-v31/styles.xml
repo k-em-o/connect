@@ -7,16 +7,10 @@
         <item name="android:windowDrawsSystemBarBackgrounds">false</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
         <item name="android:windowBackground">@drawable/launch_background</item>
-        <!-- Android 12+ only accepts a single flat colour here (no drawable,
-             and a transparent value can fall back to black on some OEMs), so
-             keep it the gradient's start colour and hide the system icon: the
-             real splash is the Flutter page, which starts with this exact
-             colour and its logo already in place. main.dart initialises
-             Supabase AFTER runApp so this window is on screen as briefly as
-             possible. -->
+        <!-- Same flat colour + circular logo as values-v31. The splash is
+             always drawn on the brand gradient, regardless of dark mode. -->
         <item name="android:windowSplashScreenBackground">@color/splash_background</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_blank</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
     </style>
     <!-- Theme applied to the Android Window as soon as the process has started.
          This theme determines the color of the Android Window while your
@@ -24,6 +18,8 @@
          running.
 
          This Theme is only used starting with V2 of Flutter's Android embedding. -->
+    <!-- Keeps the launch screen behind the Flutter UI, so the swap from
+         LaunchTheme to NormalTheme never flashes another colour. -->
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
     </style>

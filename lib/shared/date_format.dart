@@ -3,7 +3,7 @@
 // The tables below are kept in the app (instead of `intl`'s locale data) so
 // the labels are identical everywhere and work in widget tests without any
 // locale-data initialisation.
-import '../../core/i18n/app_locale.dart';
+import '../core/language/app_language.dart';
 
 const _monthsEn = [
   'Jan',
@@ -55,7 +55,7 @@ const _weekdaysAr = [
   'الأحد',
 ];
 
-bool get _isAr => AppLocale.isArabicCode;
+bool get _isAr => AppLanguage.isArabicCode;
 
 String _month(int m) => (_isAr ? _monthsAr : _monthsEn)[m - 1];
 String _weekday(int w) => (_isAr ? _weekdaysAr : _weekdaysEn)[w - 1];

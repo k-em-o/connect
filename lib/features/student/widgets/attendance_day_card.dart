@@ -22,6 +22,16 @@ class AttendanceDayCard extends StatelessWidget {
     return compact ? _compactRow() : _fullCard();
   }
 
+  /// `Thursday, 18 Oct 2026 · 09:22 AM` — the session start time is what makes
+  /// two sessions of the same day tell themselves apart.
+  String get _dateLine {
+    final time = formatTimeLine(day.startTime);
+    final date = formatDateLine(day.sessionDate);
+    return time.isEmpty ? date : '$date · $time';
+  }
+
+  String get _sessionTitle => (day.title ?? '').trim();
+
   // ----- My Stats: one dense line per session -----
   Widget _compactRow() {
     final ok = day.attended;
@@ -52,7 +62,7 @@ class AttendanceDayCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  formatDateLine(day.sessionDate),
+                  _dateLine,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -118,9 +128,22 @@ class AttendanceDayCard extends StatelessWidget {
           ),
           SizedBox(height: 4.h),
           Text(
-            formatDateLine(day.sessionDate),
+            _dateLine,
             style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.w800),
           ),
+          if (_sessionTitle.isNotEmpty) ...[
+            SizedBox(height: 2.h),
+            Text(
+              _sessionTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12.5.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColors.secondary,
+              ),
+            ),
+          ],
           SizedBox(height: 6.h),
           Row(
             children: [

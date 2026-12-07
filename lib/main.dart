@@ -2,17 +2,18 @@ import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'core/auth/auth_providers.dart';
-import 'core/auth/auth_scope.dart';
 import 'core/auth/auth_service.dart';
+import 'core/auth/auth_scope.dart';
+import 'features/auth/providers/auth_provider.dart';
 import 'core/config/supabase_config.dart';
-import 'core/i18n/app_locale.dart';
+import 'core/language/app_language.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 
@@ -27,9 +28,9 @@ Future<void> main() async {
   final auth = AuthService();
   runApp(
     EasyLocalization(
-      supportedLocales: AppLocale.supported,
-      fallbackLocale: AppLocale.fallback,
-      path: AppLocale.path,
+      supportedLocales: AppLanguage.supported,
+      fallbackLocale: AppLanguage.fallback,
+      path: AppLanguage.path,
       useOnlyLangCode: true,
       child: ProviderScope(
         overrides: [authProvider.overrideWith((ref) => auth)],
@@ -44,6 +45,8 @@ Future<void> main() async {
 }
 
 Future<void> _boot(AuthService auth) async {
+  await dotenv.load(fileName: ".env");
+
   await Supabase.initialize(
     url: SupabaseConfig.url,
     publishableKey: SupabaseConfig.publishableKey,
@@ -66,7 +69,7 @@ class _ConnectAppState extends State<ConnectApp> {
   @override
   Widget build(BuildContext context) {
     // Keeps the locale readable from non-widget code (date labels, etc.).
-    AppLocale.code = context.locale.languageCode;
+    AppLanguage.code = context.locale.languageCode;
     return ScreenUtilInit(
       designSize: const Size(390, 844),
       minTextAdapt: true,

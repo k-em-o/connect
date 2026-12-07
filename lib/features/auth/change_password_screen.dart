@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../core/i18n/app_locale.dart';
+import '../../core/language/app_language.dart';
 
 import '../../core/auth/auth_scope.dart';
 import '../../core/theme/app_theme.dart';
@@ -60,22 +60,18 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   @override
   Widget build(BuildContext context) {
     // Follows the app language (see [AppLocale.watch]).
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return PopScope(
       canPop: false,
       child: Scaffold(
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: EdgeInsets.all(16.w),
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 60),
             child: Form(
               key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: LogoutButton(color: AppColors.primary),
-                  ),
                   SizedBox(height: 24.h),
                   Container(
                     width: 64.w,

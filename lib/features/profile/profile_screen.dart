@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../core/i18n/app_locale.dart';
+import '../../core/language/app_language.dart';
 
 import '../../core/auth/auth_scope.dart';
 import '../../core/theme/app_theme.dart';
@@ -85,7 +85,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     // Follows the app language (see [AppLocale.watch]).
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     final auth = AuthScope.of(context);
     final profile = auth.profile;
     final role = profile?.role;
@@ -97,6 +97,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         subtitle: 'profileSub'.tr(),
         showBack: true,
         showProfile: false,
+        showNotifications: role == 'admin' ? false : true,
       ),
       body: ListView(
         padding: EdgeInsets.all(16.w),
@@ -168,10 +169,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Column(
                 children: [
                   ListTile(
-                    leading: Icon(
-                      Icons.lock_outline,
-                      color: AppColors.primary,
-                    ),
+                    leading: Icon(Icons.lock_outline, color: AppColors.primary),
                     title: Text(
                       'changePasswordAction'.tr(),
                       style: TextStyle(

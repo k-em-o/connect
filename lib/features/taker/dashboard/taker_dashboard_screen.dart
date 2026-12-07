@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/i18n/app_locale.dart';
+import '../../../core/language/app_language.dart';
 
 import '../../../core/auth/auth_scope.dart';
 import '../../../core/theme/app_theme.dart';
@@ -82,14 +82,17 @@ class _TakerDashboardScreenState extends State<TakerDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     // Follows the app language (see [AppLocale.watch]).
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     final me = (AuthScope.of(context).profile?.fullName ?? '').trim();
     final name = me.isEmpty ? 'roleTaker'.tr() : me;
     final open = _stats?.isOpen ?? false;
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: DarkTopBar(title: 'navDashboard'.tr(), subtitle: 'takerAccess'.tr()),
+      appBar: DarkTopBar(
+        title: 'navDashboard'.tr(),
+        subtitle: 'takerAccess'.tr(),
+      ),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(

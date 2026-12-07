@@ -1,6 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../core/config/supabase_config.dart';
+import '../../core/config/supabase_config.dart';
 
 class AdminApiException implements Exception {
   const AdminApiException(this.message);
@@ -48,6 +48,23 @@ class Account {
     studentNumber: r['student_number'] as String?,
   );
 
+  Account copyWith({
+    String? fullName,
+    String? username,
+    String? role,
+    bool? isActive,
+    bool? mustChangePassword,
+    String? studentNumber,
+  }) => Account(
+    id: id,
+    fullName: fullName ?? this.fullName,
+    username: username ?? this.username,
+    role: role ?? this.role,
+    isActive: isActive ?? this.isActive,
+    mustChangePassword: mustChangePassword ?? this.mustChangePassword,
+    studentNumber: studentNumber ?? this.studentNumber,
+  );
+
   final String id;
   final String fullName;
   final String username;
@@ -82,14 +99,18 @@ abstract final class AdminUsersApi {
   }
 
   /// Renames an account and/or changes its role via `admin_update_user`.
-  static Future<void> update({
+  ///
+  /// Returns the row the RPC wrote back, so the list can update immediately
+  /// instead of waiting for a second round-trip (and to make a successful save
+  /// visible even if the follow-up list request is slow).
+  static Future<Account> update({
     required String userId,
     required String fullName,
     required String role,
     String? studentNumber,
   }) async {
     try {
-      await _db.rpc(
+      final res = await _db.rpc(
         'admin_update_user',
         params: {
           'p_user_id': userId,
@@ -100,6 +121,13 @@ abstract final class AdminUsersApi {
               : studentNumber!.trim(),
         },
       );
+      final row = res is Map
+          ? Map<String, dynamic>.from(res)
+          : (res is List && res.isNotEmpty && res.first is Map)
+          ? Map<String, dynamic>.from(res.first as Map)
+          : null;
+      if (row == null) throw const AdminApiException('update_failed');
+      return Account.fromRow(row);
     } on PostgrestException catch (e) {
       throw AdminApiException(_rpcMessage(e.message));
     }
@@ -112,6 +140,20 @@ abstract final class AdminUsersApi {
       'user_id': userId,
       'active': active,
     });
+  }
+
+  /// Permanently deletes an account and the records it owns.
+  ///
+  /// The RPC is a guarded SECURITY DEFINER function: it only runs for an
+  /// active admin, refuses self-deletion, removes the user's attendance and
+  /// the sessions they created, then deletes the auth user (which cascades the
+  /// profile). The UI warns about the history loss before calling this.
+  static Future<void> deleteAccount(String userId) async {
+    try {
+      await _db.rpc('admin_delete_user', params: {'p_user_id': userId});
+    } on PostgrestException catch (e) {
+      throw AdminApiException(_rpcMessage(e.message));
+    }
   }
 
   /// Generates a new password and forces a change on next sign-in.
@@ -169,11 +211,13 @@ abstract final class AdminUsersApi {
   static String _rpcMessage(String raw) {
     final msg = raw.toLowerCase();
     if (msg.contains('cannot_edit_self')) return 'cannot_edit_self';
+    if (msg.contains('cannot_delete_self')) return 'cannot_delete_self';
     if (msg.contains('student_number_required')) {
       return 'student_number_required';
     }
     if (msg.contains('invalid_role')) return 'invalid_role';
     if (msg.contains('invalid_name')) return 'invalid_name';
+    if (msg.contains('student_number_taken')) return 'student_number_taken';
     if (msg.contains('user_not_found')) return 'user_not_found';
     if (msg.contains('not allowed')) return 'not_allowed';
     return raw;

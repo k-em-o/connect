@@ -2,12 +2,14 @@
 <resources>
     <color name="ic_launcher_background">#fdf8ff</color>
 
-    <!-- Launch window: the exact gradient the splash page paints on its first
-         frame (AppColors.primaryDark -> primary -> #4A3899, top-left to
-         bottom-right), plus the logo card, so the native window and the Flutter
-         splash are ONE screen. Keep in sync with
-         lib/features/splash/splash_screen.dart. -->
+    <!-- Launch window: flat brand colour + the circular splash_icon. This is
+         the exact first frame of lib/features/splash/splash_screen.dart (the
+         gradient fades in after the hand-off). Keep the value in sync with
+         AppColors.primaryDark. -->
     <color name="splash_background">#241C52</color>
+    <!-- Legacy gradient stops kept as documentation of the Flutter backdrop;
+         the native launch window itself now uses only splash_background +
+         splash_icon. -->
     <color name="splash_gradient_mid">#3B2E7B</color>
     <color name="splash_gradient_end">#4A3899</color>
 </resources>

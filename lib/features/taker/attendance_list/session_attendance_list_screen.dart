@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import '../../../core/i18n/app_locale.dart';
+import '../../../core/language/app_language.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/csv_file.dart';
 import '../../../shared/widgets/ui_kit.dart';
 import '../../sessions/models.dart';
 import '../../sessions/session_errors.dart';
@@ -172,26 +172,48 @@ class _SessionAttendanceListScreenState
     }).toList();
   }
 
+  /// Downloads the roster as a real `.csv` file (share sheet → Files/Drive/…).
   Future<void> _exportCsv() async {
-    final buffer = StringBuffer('name,username,status,method,checked_in_at\n');
-    for (final r in _allRows) {
-      buffer.writeln(
-        '"${r.name}","${r.username}",'
-        '"${r.present ? 'present' : 'absent'}","${r.method ?? ''}",'
-        '"${r.at?.toIso8601String() ?? ''}"',
+    final s = _session;
+    if (s == null) return;
+    final rows = <List<String>>[
+      [
+        'csvName'.tr(),
+        'csvUsername'.tr(),
+        'csvStatus'.tr(),
+        'csvMethod'.tr(),
+        'csvCheckedInAt'.tr(),
+      ],
+      for (final r in _allRows)
+        [
+          r.name,
+          r.username,
+          r.present ? 'present'.tr() : 'absent'.tr(),
+          r.method == null
+              ? ''
+              : (r.method == 'qr' ? 'dynamicQr'.tr() : 'nfcTap'.tr()),
+          csvStamp(r.at),
+        ],
+    ];
+    try {
+      await shareCsvFile(
+        fileName:
+            'connect_session_${s.id}_'
+            '${isoDate(s.sessionDate ?? DateTime.now())}.csv',
+        rows: rows,
       );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('exportFailed'.tr())));
     }
-    await Clipboard.setData(ClipboardData(text: buffer.toString()));
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text('copied'.tr())));
   }
 
   @override
   Widget build(BuildContext context) {
     // Follows the app language (see [AppLocale.watch]).
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: DarkTopBar(
@@ -302,7 +324,9 @@ class _SessionAttendanceListScreenState
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border(
-          top: BorderSide(color: AppColors.textSecondary.withValues(alpha: 0.15)),
+          top: BorderSide(
+            color: AppColors.textSecondary.withValues(alpha: 0.15),
+          ),
         ),
       ),
       child: Row(
@@ -320,13 +344,13 @@ class _SessionAttendanceListScreenState
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
-                        Icons.upload_outlined,
+                        Icons.file_download_outlined,
                         size: 18.sp,
                         color: AppColors.primary,
                       ),
                       SizedBox(width: 6.w),
                       Text(
-                        'export'.tr(),
+                        'downloadFile'.tr(),
                         style: TextStyle(
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w700,

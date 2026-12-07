@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import '../../../core/i18n/app_locale.dart';
+import '../../../core/language/app_language.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/date_format.dart';
@@ -94,7 +94,10 @@ class _StudentScannerScreenState extends State<StudentScannerScreen> {
       if (!mounted) return;
       setState(() {
         _checkedInToday = list.any(
-          (d) => d.attended && d.sessionDate != null && !d.sessionDate!.isBefore(day),
+          (d) =>
+              d.attended &&
+              d.sessionDate != null &&
+              !d.sessionDate!.isBefore(day),
         );
         _recent = list.where((d) => d.attended).take(3).toList();
         _loadingRecent = false;
@@ -229,7 +232,7 @@ class _StudentScannerScreenState extends State<StudentScannerScreen> {
   @override
   Widget build(BuildContext context) {
     // Follows the app language (see [AppLocale.watch]).
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: DarkTopBar(

@@ -2,9 +2,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../core/i18n/app_locale.dart';
+import '../../core/language/app_language.dart';
 
-import '../../core/auth/auth_providers.dart';
+import '../../features/auth/providers/auth_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/ui_kit.dart';
 import 'widgets/login_header.dart';
@@ -67,7 +67,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     // Follows the app language (see [AppLocale.watch]).
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(

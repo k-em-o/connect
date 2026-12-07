@@ -1,16 +1,13 @@
 import 'dart:async';
 
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../core/i18n/app_locale.dart';
 
 import '../../core/app_boot.dart';
 import '../../core/theme/app_theme.dart';
 
-/// The gradient of the launch screen — identical to the `gradient` in
-/// `android/app/src/main/res/drawable/launch_background.xml` (angle 315 =
-/// top-left to bottom-right, same three colours).
+/// The gradient of the launch screen. The *first frame* is the flat
+/// [AppColors.primaryDark] colour — exactly the Android launch window — and
+/// this gradient fades in over it once the Flutter engine is drawing.
 const _backdrop = BoxDecoration(
   gradient: LinearGradient(
     begin: Alignment.topLeft,
@@ -19,16 +16,21 @@ const _backdrop = BoxDecoration(
   ),
 );
 
-/// Brand splash: the rounded logo card, the app name and the tagline.
+/// The logo is a 192dp circle — the same size the Android 12+ splash screen
+/// masks its icon to. `tool/make_splash_logo.py` draws the identical circle in
+/// a 288dp canvas for the native launch window.
+const double _logoSize = 192;
+
+/// Brand splash: just the circular logo, nothing below it.
 ///
 /// It stays until [AppBoot.ready] is true (minimum display time + restored
 /// session), then the router moves on by itself.
 ///
-/// There is only ONE splash. While the engine warms up the Android window
-/// shows a static copy of this page's first frame (the same gradient plus
-/// `splash_logo.png`, generated to the same 170dp size and the same spot), so
-/// the logo is painted instantly instead of animating in and nothing jumps
-/// when the engine takes over. Only the text fades in.
+/// There is only ONE splash. The Android window paints the flat brand colour
+/// and the same 192dp logo before the engine starts (on Android 12+ through
+/// the system splash icon, on older versions through `launch_background`).
+/// The Flutter page starts with that exact frame and only fades the gradient
+/// in. The logo never moves and nothing appears below it.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -36,13 +38,7 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _intro = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 750),
-  )..forward();
-
+class _SplashScreenState extends State<SplashScreen> {
   Timer? _timer;
 
   @override
@@ -56,116 +52,65 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void dispose() {
     _timer?.cancel();
-    _intro.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    // Follows the app language (see [AppLocale.watch]).
-    AppLocale.watch(context);
-    final curved = CurvedAnimation(parent: _intro, curve: Curves.easeOutCubic);
-
     return Scaffold(
       backgroundColor: AppColors.primaryDark,
-      body: DecoratedBox(
-        decoration: _backdrop,
-        child: Column(
-          children: [
-            // 3:4 puts the logo's centre ~90dp above the middle of the screen —
-            // the exact spot the window drawable centres it on, so the hand-off
-            // is invisible.
-            const Spacer(flex: 3),
-            const _LogoTile(),
-            SizedBox(height: 24.h),
-            FadeTransition(
-              opacity: curved,
-              child: SlideTransition(
-                position: Tween<Offset>(
-                  begin: const Offset(0, 0.14),
-                  end: Offset.zero,
-                ).animate(curved),
-                child: const _BrandText(),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final middle = constraints.maxHeight / 2;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              // The native window's flat colour — visible on the first frame.
+              const ColoredBox(color: AppColors.primaryDark),
+              // The gradient is layered on top and fades in, so the hand-off
+              // from the launch window never flashes a different colour.
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: const Duration(milliseconds: 700),
+                curve: Curves.easeOut,
+                builder: (context, value, child) =>
+                    Opacity(opacity: value, child: child),
+                child: const DecoratedBox(decoration: _backdrop),
               ),
-            ),
-            const Spacer(flex: 4),
-          ],
-        ),
+              // Dead centre — the exact spot the system splash icon occupies.
+              Positioned(
+                top: middle - _logoSize / 2,
+                left: 0,
+                right: 0,
+                child: const _LogoTile(),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
-/// The app icon on a soft white card.
+/// The app icon cropped to a circle — matching the Android splash mask.
 ///
-/// Sizes are deliberately raw logical pixels (no `.w`/`.r`), because the
-/// Android launch drawable is a density-based 170dp copy of this widget: any
-/// ScreenUtil scaling would make the two disagree on other screen widths.
+/// Sizes are raw logical pixels (no `.w`/`.r`) so this stays identical to the
+/// density-based native drawable on every screen width.
 class _LogoTile extends StatelessWidget {
   const _LogoTile();
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 170,
-      height: 170,
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(38),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.22),
-            blurRadius: 30,
-            offset: const Offset(0, 14),
-          ),
-        ],
-      ),
+    return Center(
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.all(Radius.circular(25)),
         child: Image.asset(
           'assets/icon/app_icon.png',
-          width: 150,
-          height: 150,
+          width: _logoSize,
+          height: _logoSize,
           fit: BoxFit.cover,
         ),
       ),
-    );
-  }
-}
-
-/// App name over the tagline.
-class _BrandText extends StatelessWidget {
-  const _BrandText();
-
-  @override
-  Widget build(BuildContext context) {
-    AppLocale.watch(context);
-    return Column(
-      children: [
-        Text(
-          'Connect',
-          style: TextStyle(
-            fontSize: 27.sp,
-            fontWeight: FontWeight.w800,
-            color: Colors.white,
-            letterSpacing: 0.4,
-          ),
-        ),
-        SizedBox(height: 8.h),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 42.w),
-          child: Text(
-            'brandTagline'.tr(),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13.5.sp,
-              height: 1.5,
-              color: Colors.white.withValues(alpha: 0.78),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

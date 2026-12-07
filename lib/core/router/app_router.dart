@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/admin/accounts/admin_accounts_list_screen.dart';
-import '../../features/admin/accounts/admin_create_account_screen.dart';
+import '../../features/admin/admin_accounts_list_screen.dart';
+import '../../features/admin/admin_create_account_screen.dart';
 import '../../features/auth/change_password_screen.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/notifications/notifications_screen.dart';

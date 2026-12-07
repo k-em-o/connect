@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import '../../../core/i18n/app_locale.dart';
+import '../../../core/language/app_language.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/ui_kit.dart';
@@ -107,6 +107,10 @@ class _SessionQrScreenState extends State<SessionQrScreen> {
     });
   }
 
+  /*
+
+*/
+
   /// Fetches a fresh token and schedules the next rotation just before expiry.
   Future<void> _rotate() async {
     final id = _stats?.sessionId;
@@ -117,12 +121,12 @@ class _SessionQrScreenState extends State<SessionQrScreen> {
       _rotateTimer?.cancel();
       setState(() {
         _token = token;
-        _validitySeconds = math.max(token.validitySeconds, 1);
+        _validitySeconds = math.max(token.validitySeconds - 1, 1);
         _error = null;
       });
-      _secondsLeft.value = math.max(token.validitySeconds - 2, 0);
+      _secondsLeft.value = math.max(token.validitySeconds, 0);
       _rotateTimer = Timer(
-        Duration(seconds: math.max(token.validitySeconds - 2, 3)),
+        Duration(seconds: math.max(token.validitySeconds, 3)),
         _rotate,
       );
     } catch (e) {
@@ -198,7 +202,7 @@ class _SessionQrScreenState extends State<SessionQrScreen> {
   @override
   Widget build(BuildContext context) {
     // Follows the app language (see [AppLocale.watch]).
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: DarkTopBar(
@@ -227,10 +231,7 @@ class _SessionQrScreenState extends State<SessionQrScreen> {
         icon: Icons.error_outline,
         title: sessionErrorText(_error!),
         danger: true,
-        action: FilledButton(
-          onPressed: _boot,
-          child: Text('scanAgain'.tr()),
-        ),
+        action: FilledButton(onPressed: _boot, child: Text('scanAgain'.tr())),
       );
     }
     if (sessionId == null) {
@@ -255,7 +256,7 @@ class _SessionQrScreenState extends State<SessionQrScreen> {
           height: 52.h,
           child: FilledButton(
             onPressed: _openCreate,
-            child: Text('reopenSession'.tr()),
+            child: Text('startAnotherSession'.tr()),
           ),
         ),
       );

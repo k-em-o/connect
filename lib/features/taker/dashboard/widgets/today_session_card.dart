@@ -311,8 +311,9 @@ class _RecentSessionRow extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${formatShortDate(s.sessionDate)} • '
-                      '${summary.present} ${'present'.tr()}',
+                      '${formatShortDate(s.sessionDate)}'
+                      '${formatTimeLine(s.startTime).isEmpty ? '' : ' · ${formatTimeLine(s.startTime)}'}'
+                      ' • ${summary.present} ${'present'.tr()}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

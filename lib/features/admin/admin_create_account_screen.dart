@@ -1,10 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../core/i18n/app_locale.dart';
+import '../../core/language/app_language.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../shared/widgets/ui_kit.dart';
+import '../../core/theme/app_theme.dart';
+import '../../shared/widgets/ui_kit.dart';
 import 'admin_users_api.dart';
 import 'widgets/created_account_card.dart';
 import 'widgets/role_label.dart';
@@ -101,11 +101,12 @@ class _AdminCreateAccountScreenState extends State<AdminCreateAccountScreen> {
   @override
   Widget build(BuildContext context) {
     // Follows the app language (see [AppLocale.watch]).
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return Scaffold(
       appBar: DarkTopBar(
         title: 'adminCreateAccount'.tr(),
         subtitle: 'adminSection'.tr(),
+        showNotifications: false,
         showBack: true,
       ),
       body: SafeArea(
@@ -172,7 +173,9 @@ class _AdminCreateAccountScreenState extends State<AdminCreateAccountScreen> {
                       SizedBox(height: 14.h),
                       AppTextField(
                         controller: _username,
-                        label: _isStudent ? 'newStudentNumber'.tr() : 'newUsername'.tr(),
+                        label: _isStudent
+                            ? 'newStudentNumber'.tr()
+                            : 'newUsername'.tr(),
                         hint: _isStudent
                             ? 'newStudentNumberHint'.tr()
                             : 'newUsernameHint'.tr(),
@@ -265,7 +268,9 @@ class _AdminCreateAccountScreenState extends State<AdminCreateAccountScreen> {
                             children: [
                               Icon(Icons.person_add_alt_1, size: 18.sp),
                               SizedBox(width: 8.w),
-                              Text(_busy ? 'creating'.tr() : 'createAccount'.tr()),
+                              Text(
+                                _busy ? 'creating'.tr() : 'createAccount'.tr(),
+                              ),
                             ],
                           ),
                   ),
@@ -326,5 +331,4 @@ class _AdminCreateAccountScreenState extends State<AdminCreateAccountScreen> {
       ),
     );
   }
-
 }

@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import '../../../core/i18n/app_locale.dart';
+import '../../core/language/app_language.dart';
 
-import '../../../core/auth/auth_scope.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../shared/widgets/ui_kit.dart';
+import '../../core/auth/auth_scope.dart';
+import '../../core/theme/app_theme.dart';
+import '../../shared/widgets/ui_kit.dart';
 import 'admin_edit_account_sheet.dart';
 import 'admin_users_api.dart';
 import 'widgets/account_tile.dart';
@@ -45,10 +45,15 @@ class _AdminAccountsListScreenState extends State<AdminAccountsListScreen> {
     super.dispose();
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool quiet = false}) async {
     setState(() {
-      _loading = true;
-      _failed = false;
+      // A quiet reload keeps the current rows on screen. In particular it must
+      // not turn a failed background refresh into the full-page error state,
+      // because the edit already succeeded and was applied optimistically.
+      if (!quiet) {
+        _loading = true;
+        _failed = false;
+      }
     });
     try {
       final rows = await AdminUsersApi.list();
@@ -56,12 +61,13 @@ class _AdminAccountsListScreenState extends State<AdminAccountsListScreen> {
       setState(() {
         _all = rows;
         _loading = false;
+        _failed = false;
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _failed = true;
+        if (!quiet) _failed = true;
       });
     }
   }
@@ -84,18 +90,56 @@ class _AdminAccountsListScreenState extends State<AdminAccountsListScreen> {
 
   Future<void> _edit(Account account) async {
     final myId = AuthScope.of(context).profile?.id;
-    final changed = await showEditAccountSheet(
+    final result = await showEditAccountSheet(
       context,
       account: account,
       isSelf: account.id == myId,
     );
-    if (changed && mounted) _load();
+    if (result == null || !mounted) return;
+
+    if (result.deleted) {
+      // Remove the row immediately; the quiet reload reconciles in the
+      // background and keeps this state if it fails.
+      setState(() {
+        _all = [
+          for (final a in _all)
+            if (a.id != result.account.id) a,
+        ];
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('accountDeleted'.tr()),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      await _load(quiet: true);
+      return;
+    }
+
+    final updated = result.account;
+
+    // Show the RPC's row immediately, then reconcile with the server without
+    // flashing the skeleton over the list.
+    setState(() {
+      _all = [
+        for (final a in _all)
+          if (a.id == updated.id) updated else a,
+      ];
+    });
+    // A self-rename must also refresh the cached AuthScope profile used by the
+    // profile page and the dashboard greeting. Apply the server row locally
+    // (the RPC already saved it) instead of a network refresh that could sign
+    // the admin out on a blip.
+    if (account.id == myId) {
+      AuthScope.of(context).updateCachedFullName(updated.fullName);
+    }
+    await _load(quiet: true);
   }
 
   @override
   Widget build(BuildContext context) {
     // Follows the app language (see [AppLocale.watch]).
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     final rows = _filtered;
 
     return Scaffold(
@@ -103,6 +147,7 @@ class _AdminAccountsListScreenState extends State<AdminAccountsListScreen> {
       appBar: DarkTopBar(
         title: 'adminAccounts'.tr(),
         subtitle: 'adminSection'.tr(),
+        showNotifications: false,
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _create,
@@ -130,7 +175,10 @@ class _AdminAccountsListScreenState extends State<AdminAccountsListScreen> {
                     style: TextStyle(color: AppColors.onSurface),
                     decoration: InputDecoration(
                       border: InputBorder.none,
-                      icon: const Icon(Icons.search, color: AppColors.secondary),
+                      icon: const Icon(
+                        Icons.search,
+                        color: AppColors.secondary,
+                      ),
                       hintText: 'searchAccountsHint'.tr(),
                       hintStyle: const TextStyle(
                         color: AppColors.textSecondary,

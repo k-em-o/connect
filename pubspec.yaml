@@ -20,6 +20,9 @@ dependencies:
   flutter_riverpod: ^3.4.3
   easy_localization: ^3.0.8
   skeletonizer: ^3.0.0
+  share_plus: ^13.3.1
+  path_provider: ^2.1.6
+  flutter_dotenv: ^6.0.1
 
 dev_dependencies:
   flutter_test:
@@ -32,3 +35,4 @@ flutter:
   assets:
     - assets/icon/app_icon.png
     - assets/translations/
+    - .env

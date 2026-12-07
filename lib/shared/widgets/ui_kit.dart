@@ -6,7 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/auth/auth_scope.dart';
-import '../../core/i18n/app_locale.dart';
+import '../../core/language/app_language.dart';
 import '../../core/theme/app_theme.dart';
 import '../../features/notifications/notifications_repository.dart';
 
@@ -50,7 +50,7 @@ class LogoutButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return IconButton(
       tooltip: 'signOut'.tr(),
       onPressed: () => confirmSignOut(context),
@@ -65,7 +65,7 @@ class SignOutTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return Material(
       color: AppColors.danger.withValues(alpha: 0.08),
       borderRadius: BorderRadius.circular(14.r),
@@ -112,7 +112,7 @@ class Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     final (bg, fg) = switch (kind) {
       PillKind.success => (
         AppColors.success.withValues(alpha: 0.16),
@@ -176,7 +176,7 @@ class InitialsAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     final h = name.hashCode % 3;
     final bg = photo
         ? const [Color(0xFFD9C8F5), Color(0xFFC4D9C8), Color(0xFFF0D9B5)][h]
@@ -238,7 +238,7 @@ class ThinProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return Container(
       height: height.h,
       decoration: BoxDecoration(
@@ -288,11 +288,12 @@ class DarkTopBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return AppBar(
       automaticallyImplyLeading: showBack && leading == null,
       leading: leading,
-      titleSpacing: leading == null ? 16.w : 0,
+      titleSpacing: showBack == false ? 16.w : 0,
+
       title: Row(
         children: [
           const _AppMark(),
@@ -343,7 +344,7 @@ class _AppMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return Container(
       width: 36.w,
       height: 36.w,
@@ -376,7 +377,7 @@ class _NotificationBellState extends State<NotificationBell> {
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return ValueListenableBuilder<int>(
       valueListenable: NotificationsRepository.unread,
       builder: (context, count, _) => IconButton(
@@ -423,7 +424,7 @@ class ProfileButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return Padding(
       padding: EdgeInsets.only(right: 12.w),
       child: GestureDetector(
@@ -464,8 +465,8 @@ class NavBarTab {
   final IconData icon;
   final String label;
 
-  /// Primary action: the floating container turns into a solid primary circle
-  /// whenever this tab is the selected one.
+  /// Primary action: gets a slightly larger icon. The moving container is
+  /// always primary, whichever tab is selected.
   final bool filled;
 }
 
@@ -488,7 +489,7 @@ class FloatingNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     final radius = BorderRadius.circular(26.r);
     final selected = index.clamp(0, tabs.length - 1);
     // The tabs are laid out in the reading direction, so in Arabic the first
@@ -524,26 +525,25 @@ class FloatingNavBar extends StatelessWidget {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final cell = constraints.maxWidth / tabs.length;
-                final pill = cell * 0.76;
+                final inset = 3.w;
                 return Stack(
                   children: [
-                    // The container: it glides to the selected tab and morphs
-                    // into the primary circle on the primary-action tab.
+                    // The container: always the same primary fill, large enough
+                    // to hold both the icon and its label. It glides to the
+                    // selected tab without changing colour.
                     AnimatedPositioned(
                       duration: _navSlideDuration,
                       curve: Curves.easeOutCubic,
-                      left: cell * slot + (cell - pill) / 2,
-                      top: 5.h,
-                      width: pill,
-                      height: 32.w,
+                      left: cell * slot + inset,
+                      top: 0,
+                      bottom: 0,
+                      width: cell - inset * 2,
                       child: AnimatedContainer(
                         key: navPillKey,
                         duration: _navSlideDuration,
                         curve: Curves.easeOutCubic,
                         decoration: BoxDecoration(
-                          color: tabs[selected].filled
-                              ? AppColors.primary
-                              : AppColors.accent.withValues(alpha: 0.22),
+                          color: AppColors.primary,
                           borderRadius: BorderRadius.circular(999),
                         ),
                       ),
@@ -583,10 +583,10 @@ class _NavBarButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
-    final color = tab.filled
-        ? (active ? Colors.white : AppColors.primary)
-        : (active ? AppColors.primary : AppColors.textSecondary);
+    AppLanguage.watch(context);
+    // Everything inside the moving pill is white; everything outside it is
+    // muted — no per-tab colour changes.
+    final color = active ? Colors.white : AppColors.textSecondary;
 
     return Expanded(
       child: Semantics(
@@ -595,7 +595,7 @@ class _NavBarButton extends StatelessWidget {
         label: tab.label,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(18.r),
+          borderRadius: BorderRadius.circular(999),
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: 5.h),
             child: Column(
@@ -622,9 +622,7 @@ class _NavBarButton extends StatelessWidget {
                   curve: Curves.easeOut,
                   style: TextStyle(
                     fontSize: 10.5.sp,
-                    fontWeight: active || tab.filled
-                        ? FontWeight.w700
-                        : FontWeight.w500,
+                    fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                     color: color,
                   ),
                   child: Text(
@@ -663,7 +661,7 @@ class TakerBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return FloatingNavBar(
       index: index,
       onSelect: (i) {
@@ -676,11 +674,7 @@ class TakerBottomNav extends StatelessWidget {
       },
       tabs: [
         NavBarTab(icon: Icons.grid_view_rounded, label: 'navDashboard'.tr()),
-        NavBarTab(
-          icon: Icons.qr_code_2,
-          label: 'navScanQr'.tr(),
-          filled: true,
-        ),
+        NavBarTab(icon: Icons.qr_code_2, label: 'navScanQr'.tr(), filled: true),
         NavBarTab(icon: Icons.bar_chart_rounded, label: 'navReports'.tr()),
       ],
     );
@@ -697,15 +691,11 @@ class StudentBottomNav extends StatelessWidget {
   /// See [TakerBottomNav.onSelect].
   final ValueChanged<int>? onSelect;
 
-  static const _paths = [
-    '/student/history',
-    '/student/scan',
-    '/student/stats',
-  ];
+  static const _paths = ['/student/history', '/student/scan', '/student/stats'];
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return FloatingNavBar(
       index: index,
       onSelect: (i) {
@@ -717,10 +707,7 @@ class StudentBottomNav extends StatelessWidget {
         }
       },
       tabs: [
-        NavBarTab(
-          icon: Icons.calendar_month_rounded,
-          label: 'navHistory'.tr(),
-        ),
+        NavBarTab(icon: Icons.calendar_month_rounded, label: 'navHistory'.tr()),
         NavBarTab(
           icon: Icons.qr_code_scanner_rounded,
           label: 'navScanIn'.tr(),
@@ -767,7 +754,7 @@ class AppTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return FormField<String>(
       initialValue: controller?.text ?? '',
       validator: validator,
@@ -888,7 +875,7 @@ class CardBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(padding ?? 16.w),
@@ -928,7 +915,7 @@ class MessageBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(12.w),
@@ -971,7 +958,8 @@ class MessageBanner extends StatelessWidget {
 }
 
 /// Centred "nothing here / something failed" panel with an optional action.
-class EmptyState extends StatelessWidget {  const EmptyState({
+class EmptyState extends StatelessWidget {
+  const EmptyState({
     super.key,
     required this.icon,
     required this.title,
@@ -988,7 +976,7 @@ class EmptyState extends StatelessWidget {  const EmptyState({
 
   @override
   Widget build(BuildContext context) {
-    AppLocale.watch(context);
+    AppLanguage.watch(context);
     return Center(
       child: Padding(
         padding: EdgeInsets.all(28.w),

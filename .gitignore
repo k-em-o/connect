@@ -50,3 +50,5 @@ MEMORY.md
 supabase/.access_token
 SUMMARY_AR.md
 TASKS.md
+.env
+/Task_ai

@@ -31,7 +31,12 @@ class MonthCalendarCard extends StatelessWidget {
     for (final d in days) {
       final sd = d.sessionDate;
       if (sd != null && sd.year == now.year && sd.month == now.month) {
-        byDay[sd.day] = d;
+        // A day can hold several sessions: the day counts as attended when at
+        // least one of them was.
+        final prev = byDay[sd.day];
+        if (prev == null || (!prev.attended && d.attended)) {
+          byDay[sd.day] = d;
+        }
       }
     }
     final absent = (summary.total - summary.present).clamp(0, 1 << 30);

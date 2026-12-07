@@ -124,9 +124,11 @@ abstract final class NotificationsRepository {
       }
       out.add(
         NotificationEvent(
-          id: 'day-${date.year}-${date.month}-${date.day}',
+          // Two sessions can share a day now — key by session.
+          id: 'day-${date.year}-${date.month}-${date.day}'
+              '-${d.sessionId ?? 0}',
           kind: d.attended ? NotificationKind.checkIn : NotificationKind.missed,
-          at: d.scannedAt ?? date,
+          at: d.scannedAt ?? d.startTime ?? date,
           date: date,
         ),
       );

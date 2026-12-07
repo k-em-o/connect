@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../core/i18n/app_locale.dart';
+import '../../../core/language/app_language.dart';
 import '../../../core/theme/app_theme.dart';
 
 /// `EN | العربية` switch on the login page. Tapping flips the whole app.
@@ -10,9 +10,9 @@ class LanguagePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final arabic = AppLocale.isArabic(context);
+    final arabic = AppLanguage.isArabic(context);
     return GestureDetector(
-      onTap: () => AppLocale.toggle(context),
+      onTap: () => AppLanguage.toggle(context),
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
         decoration: BoxDecoration(

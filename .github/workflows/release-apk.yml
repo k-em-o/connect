@@ -1,0 +1,72 @@
+name: Publish Android APK
+
+# People download the APK from GitHub Releases:
+#   https://github.com/k-em-o/connect/releases/latest/download/Connect.apk
+# The asset name must stay "Connect.apk" so that fixed link always works.
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag, e.g. v1.0.0'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve release tag
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out the tagged code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+          fetch-depth: 0
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.4'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build the release APK
+        run: flutter build apk --release
+
+      - name: Prepare the downloadable asset
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk Connect.apk
+          sha256sum Connect.apk
+          ls -lh Connect.apk
+
+      - name: Publish the GitHub Release with Connect.apk attached
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: Connect ${{ steps.tag.outputs.tag }}
+          files: Connect.apk
+          generate_release_notes: true
+          fail_on_unmatched_files: true

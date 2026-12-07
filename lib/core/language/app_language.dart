@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 ///
 /// Translations live in `assets/translations/<lang>.json`; nothing is code
 /// generated, so adding a string is just a JSON edit.
-abstract final class AppLocale {
+abstract final class AppLanguage {
   static const en = Locale('en');
   static const ar = Locale('ar');
 

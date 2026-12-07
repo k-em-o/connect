@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../core/i18n/app_locale.dart';
+import '../../../core/language/app_language.dart';
 import '../../../core/theme/app_theme.dart';
 
 /// Full-width language row: shows the language you can switch to and flips the
@@ -12,14 +12,14 @@ class LanguageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final arabic = AppLocale.isArabic(context);
+    final arabic = AppLanguage.isArabic(context);
     final target = arabic ? 'englishLang'.tr() : 'arabicLang'.tr();
 
     return Material(
       color: AppColors.surfaceLow,
       borderRadius: BorderRadius.circular(14.r),
       child: InkWell(
-        onTap: () => AppLocale.toggle(context),
+        onTap: () => AppLanguage.toggle(context),
         borderRadius: BorderRadius.circular(14.r),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 15.h),
